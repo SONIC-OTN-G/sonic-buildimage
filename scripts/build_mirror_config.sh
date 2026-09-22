@@ -30,10 +30,13 @@ if [ "$DISTRIBUTION" == "buster" ]; then
     DEFAULT_MIRROR_SECURITY_URLS=http://archive.debian.org/debian-security/
 fi
 
-# bullseye backports has been dropped from the regular mirror, use archive.debian.org
-# for main/updates/backports; security is still served on the regular mirror.
+# bullseye (EOL) has been dropped from the regular mirror, use archive.debian.org
+# for main/updates/backports. Its security pool has also been purged from the live
+# mirror (index present but .deb files 404), so pull security from the trafficmanager
+# snapshot at the same timestamp SONiC pins in files/build/versions/default/versions-mirror.
 if [ "$DISTRIBUTION" == "bullseye" ]; then
     DEFAULT_MIRROR_URLS=http://archive.debian.org/debian/
+    DEFAULT_MIRROR_SECURITY_URLS=http://packages.trafficmanager.net/snapshot/debian-security/20250131T000840Z/
 fi
 
 if [ "$MIRROR_SNAPSHOT" == y ]; then
