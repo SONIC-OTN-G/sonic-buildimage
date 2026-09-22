@@ -30,6 +30,12 @@ if [ "$DISTRIBUTION" == "buster" ]; then
     DEFAULT_MIRROR_SECURITY_URLS=http://archive.debian.org/debian-security/
 fi
 
+# bullseye backports has been dropped from the regular mirror, use archive.debian.org
+# for main/updates/backports; security is still served on the regular mirror.
+if [ "$DISTRIBUTION" == "bullseye" ]; then
+    DEFAULT_MIRROR_URLS=http://archive.debian.org/debian/
+fi
+
 if [ "$MIRROR_SNAPSHOT" == y ]; then
     if [ -f "$MIRROR_VERSION_FILE" ]; then
         DEBIAN_TIMESTAMP=$(grep "^debian==" $MIRROR_VERSION_FILE | tail -n 1 | sed 's/.*==//')
