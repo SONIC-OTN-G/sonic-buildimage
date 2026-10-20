@@ -45,6 +45,7 @@
 #  * SONIC_DPKG_CACHE_SOURCE: Debian package cache location when cache enabled for debian packages
 #  * BUILD_LOG_TIMESTAMP: Set timestamp in the build log (simple/none)
 #  * DOCKER_EXTRA_OPTS: Extra command line arguments for dockerd running in slave container.
+#  * DOCKER_BUILD_NETWORK: Optional Docker network for building slave images.
 #  * ENABLE_AUTO_TECH_SUPPORT: Enable the configuration for event-driven techsupport & coredump mgmt feature
 #  *                 Default: y
 #  *                 Values: y,n
@@ -423,7 +424,8 @@ DOCKER_BASE_LOG = $(SLAVE_DIR)/$(SLAVE_BASE_IMAGE)_$(SLAVE_BASE_TAG).log
 DOCKER_LOG = $(SLAVE_DIR)/$(SLAVE_IMAGE)_$(SLAVE_TAG).log
 
 
-DOCKER_SLAVE_BASE_BUILD = docker build --no-cache \
+DOCKER_SLAVE_BASE_BUILD = (set -o pipefail; docker build --no-cache \
+		    $(if $(DOCKER_BUILD_NETWORK),--network $(DOCKER_BUILD_NETWORK)) \
 		    -t $(SLAVE_BASE_IMAGE):$(SLAVE_BASE_TAG) \
 		    --build-arg http_proxy=$(http_proxy) \
 		    --build-arg https_proxy=$(https_proxy) \
@@ -431,12 +433,13 @@ DOCKER_SLAVE_BASE_BUILD = docker build --no-cache \
 		    --build-arg SONIC_VERSION_CACHE=$(SONIC_VERSION_CACHE) \
 		    --build-arg SONIC_VERSION_CONTROL_COMPONENTS=$(SONIC_VERSION_CONTROL_COMPONENTS) \
 		    $(SLAVE_DIR) \
-		    $(SPLIT_LOG) $(DOCKER_BASE_LOG)
+		    $(SPLIT_LOG) $(DOCKER_BASE_LOG))
 
 DOCKER_BASE_PULL = docker pull \
 			$(REGISTRY_SERVER):$(REGISTRY_PORT)$(REGISTRY_SERVER_PATH)/$(SLAVE_BASE_IMAGE):$(SLAVE_BASE_TAG)
 
 DOCKER_USER_BUILD = docker build --no-cache \
+	       $(if $(DOCKER_BUILD_NETWORK),--network $(DOCKER_BUILD_NETWORK)) \
 	       --build-arg user=$(USER) \
 	       --build-arg uid=$(shell id -u) \
 	       --build-arg guid=$(shell id -g) \
@@ -473,8 +476,8 @@ SONIC_SLAVE_BASE_BUILD = \
 	} || \
 	{ \
 		echo Image $(SLAVE_BASE_IMAGE):$(SLAVE_BASE_TAG) not found. Building... ; \
-		$(PREPARE_DOCKER) ; \
-		$(DOCKER_SLAVE_BASE_BUILD) ; \
+		$(PREPARE_DOCKER) && \
+		$(DOCKER_SLAVE_BASE_BUILD) && \
 		$(COLLECT_DOCKER) ; \
 	}
 

@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+if [[ "$#" == 1 && "$1" == init ]]; then
+    make init
+    python3 tools/buildfix/prepare.py
+else
+    python3 tools/buildfix/prepare.py
+    exec make "$@"
+fi

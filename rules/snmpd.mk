@@ -61,8 +61,19 @@ $(LIBSNMP_DBG)_DEPENDS += $(LIBSNMP)
 $(LIBSNMP_DBG)_RDEPENDS += $(LIBSNMP)
 $(eval $(call add_derived_package,$(LIBSNMP_BASE),$(LIBSNMP_DBG)))
 
+# Net-SNMP 5.9 splits the trap library into a separate package. libsnmp-dev
+# requires the exact same version, including when the slave has a newer one.
+ifneq (,$(filter bookworm bullseye,$(BLDENV)))
+LIBNETSNMPTRAPD = libnetsnmptrapd40_$(SNMPD_VERSION_FULL)_$(CONFIGURED_ARCH).deb
+$(LIBNETSNMPTRAPD)_DEPENDS += $(LIBSNMP)
+$(LIBNETSNMPTRAPD)_RDEPENDS += $(LIBSNMP)
+$(eval $(call add_derived_package,$(LIBSNMP_BASE),$(LIBNETSNMPTRAPD)))
+$(SNMPTRAPD)_DEPENDS += $(LIBNETSNMPTRAPD)
+$(SNMPTRAPD)_RDEPENDS += $(LIBNETSNMPTRAPD)
+endif
+
 LIBSNMP_DEV = libsnmp-dev_$(SNMPD_VERSION_FULL)_$(CONFIGURED_ARCH).deb
-$(LIBSNMP_DEV)_DEPENDS += $(LIBSNMP)
+$(LIBSNMP_DEV)_DEPENDS += $(LIBSNMP) $(LIBNETSNMPTRAPD)
 $(eval $(call add_derived_package,$(LIBSNMP_BASE),$(LIBSNMP_DEV)))
 
 LIBSNMP_PERL = libsnmp-perl_$(SNMPD_VERSION_FULL)_$(CONFIGURED_ARCH).deb

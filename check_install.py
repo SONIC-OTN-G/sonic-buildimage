@@ -6,6 +6,17 @@ import sys
 import time
 
 
+def run_checked_command(session, command, prompt):
+    """Fail image validation if the guest command fails or prints a traceback."""
+    session.sendline(command + "; rc=$?; printf '__SONIC_CHECK_RC__%s\\n' \"$rc\"")
+    session.expect(r"__SONIC_CHECK_RC__(\d+)")
+    output = session.before
+    status = int(session.match.group(1))
+    session.expect(prompt)
+    if status != 0 or "Traceback (most recent call last)" in output:
+        raise RuntimeError("Guest check failed: {} (exit {})".format(command, status))
+
+
 def main():
 
     parser = argparse.ArgumentParser(description='test_login cmdline parser')
@@ -18,7 +29,7 @@ def main():
 
     login_prompt = 'sonic login:'
     passwd_prompt = 'Password:'
-    cmd_prompt = "{}@sonic:~\$ $".format(args.u)
+    cmd_prompt = r"{}@sonic:~\$ $".format(args.u)
     grub_selection = "The highlighted entry will be executed"
     firsttime_prompt = 'firsttime_exit'
     passwd_change_prompt = ['Current password:', 'New password:', 'Retype new password:']
@@ -80,14 +91,8 @@ def main():
 
     # check version
     time.sleep(5)
-    p.sendline('uptime')
-    p.expect([cmd_prompt])
-    p.sendline('show version')
-    p.expect([cmd_prompt])
-    p.sendline('show ip bgp sum')
-    p.expect([cmd_prompt])
-    p.sendline('sync')
-    p.expect([cmd_prompt])
+    for command in ('uptime', 'show version', 'show platform summary', 'sync'):
+        run_checked_command(p, command, cmd_prompt)
 
 
 if __name__ == '__main__':

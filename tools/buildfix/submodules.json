@@ -1,0 +1,22 @@
+{
+  "platform/vpp": {
+    "base": "654a0a26ab83728d3e323ac347793ea27bad6539",
+    "patch": "patches/platform-vpp.patch",
+    "sha256": "366ac9798d50ccee6ffbd808915e2d996f19f5ac15ceba52f9f27ddb1f62e036"
+  },
+  "src/sonic-bmp": {
+    "base": "1971625cb2fa5a754af72f2d42e5731a173c2378",
+    "patch": "patches/src-sonic-bmp.patch",
+    "sha256": "3a0e8172ed81810d0f8864c4d7974505b09ce3d247246e35c6c1cc0b0d56ae82"
+  },
+  "src/sonic-linux-kernel": {
+    "base": "7faad281a5340b79a0ec5af564324c9d9e1d4379",
+    "patch": "patches/src-sonic-linux-kernel.patch",
+    "sha256": "8ffd27e261a1bc3eed1e245be3cb9188e74977a34848272fa8f3b83413d77533"
+  },
+  "src/sonic-restapi": {
+    "base": "4a564baddf7abe8fb904ed9fbb4f713954a84573",
+    "patch": "patches/src-sonic-restapi.patch",
+    "sha256": "d10e61c2e51161c74add2dd84f755b455822c426d206dd973deff94371997673"
+  }
+}

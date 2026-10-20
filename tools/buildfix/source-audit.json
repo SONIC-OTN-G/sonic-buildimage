@@ -1,0 +1,335 @@
+{
+  "base": "9ea9ac7c30447f768f41335a4bcd6c979cec6a1e",
+  "files": [
+    {
+      "path": "Makefile.work",
+      "mode": "100644",
+      "sha256": "f4dd7124e207c535128f8501936c9265270d37192cd0f30c00277a9869e22450"
+    },
+    {
+      "path": "build_debian.sh",
+      "mode": "100755",
+      "sha256": "af2aca3c17fcb48201224066fd41e0f5a0fdbb6e13b2943cf36480312f6f74ac"
+    },
+    {
+      "path": "build_image.sh",
+      "mode": "100755",
+      "sha256": "b7e1e92d30264e0f44844661ef07918ea5262ae24e480d395131c5c8f120bde2"
+    },
+    {
+      "path": "check_install.py",
+      "mode": "100755",
+      "sha256": "2416dcb7f9230de4463b400a4b2cae5368c5fbcb4bcda697e57e8e0d40c5f82e"
+    },
+    {
+      "path": "device/virtual-ot/x86_64-ot_kvm_x86_64-r0/alarm_profile.json",
+      "mode": "100644",
+      "sha256": "247230344e2ac761f4822dac5ccb820f647a3ea58ec70fa6b7e395cdc5b97bf5"
+    },
+    {
+      "path": "device/virtual-ot/x86_64-ot_kvm_x86_64-r0/asic.conf",
+      "mode": "100644",
+      "sha256": "b6da17305049b6290f2dd9378d7d3febbad68b15c740efb93224ee1ae268e410"
+    },
+    {
+      "path": "device/virtual-ot/x86_64-ot_kvm_x86_64-r0/chassis_cli_capability.json",
+      "mode": "100644",
+      "sha256": "1d3d756987eb5a068259a3a7dbe24a640bb09b9071858ad52f5cbf140ba28ceb"
+    },
+    {
+      "path": "device/virtual-ot/x86_64-ot_kvm_x86_64-r0/default_sku",
+      "mode": "100644",
+      "sha256": "aa15bd8edd4dc17e71e9d4310e9756223cd2d1db348c3fb98a3c3bb698f3a435"
+    },
+    {
+      "path": "device/virtual-ot/x86_64-ot_kvm_x86_64-r0/installer.conf",
+      "mode": "100644",
+      "sha256": "3581e121cd50291128cc38f6e885009a9baf4271f9c4e488886d5a2472372a25"
+    },
+    {
+      "path": "device/virtual-ot/x86_64-ot_kvm_x86_64-r0/linecards/E110C/cli_capability.json",
+      "mode": "100644",
+      "sha256": "0a1f8aac9280044245b44f9dda04bef0fb63098ec99ca8974b4ca8f41ad80f05"
+    },
+    {
+      "path": "device/virtual-ot/x86_64-ot_kvm_x86_64-r0/linecards/E110C/config_db.json.j2",
+      "mode": "100644",
+      "sha256": "4f78072ce461b7a371f8a2a2b85f328a8b1ea3fd4e79883b2fd34cef7b5a7b1c"
+    },
+    {
+      "path": "device/virtual-ot/x86_64-ot_kvm_x86_64-r0/linecards/E110C/flexcounter.json",
+      "mode": "100644",
+      "sha256": "5663447d343b5c7b2d7d583806058b896dfba1d98d8b269a526a69771ae8063e"
+    },
+    {
+      "path": "device/virtual-ot/x86_64-ot_kvm_x86_64-r0/linecards/P230C/L1_400G_CA_100GE/config_db.json.j2",
+      "mode": "100644",
+      "sha256": "8238784583b997ca94b0628ff1c5ed5bae2376c9eec93feff307ed8360b97971"
+    },
+    {
+      "path": "device/virtual-ot/x86_64-ot_kvm_x86_64-r0/linecards/P230C/cli_capability.json",
+      "mode": "100644",
+      "sha256": "3e96b56ccce6c80bfe48cb18287c434599b425ee7669a5e184f0074ae2a0652a"
+    },
+    {
+      "path": "device/virtual-ot/x86_64-ot_kvm_x86_64-r0/linecards/P230C/config_db.json.j2",
+      "mode": "100644",
+      "sha256": "8238784583b997ca94b0628ff1c5ed5bae2376c9eec93feff307ed8360b97971"
+    },
+    {
+      "path": "device/virtual-ot/x86_64-ot_kvm_x86_64-r0/linecards/P230C/flexcounter.json",
+      "mode": "100644",
+      "sha256": "f0bce9e04e309422a6001329c188c48846803a6f7ab55af49aecfca92e2dcc30"
+    },
+    {
+      "path": "device/virtual-ot/x86_64-ot_kvm_x86_64-r0/platform_asic",
+      "mode": "100644",
+      "sha256": "b20f8715410dd8ea6dcf26247df87c5637f8927d70627153b129675491ef98aa"
+    },
+    {
+      "path": "device/virtual-ot/x86_64-ot_kvm_x86_64-r0/plugins/eeprom.py",
+      "mode": "100644",
+      "sha256": "14413179c945d51e5bb4e42e666bfab7ff0564b42791afa16832f613884a78ca"
+    },
+    {
+      "path": "device/virtual-ot/x86_64-ot_kvm_x86_64-r0/pmon_daemon_control.json",
+      "mode": "100644",
+      "sha256": "d7856d3aed4040e01a6f09087f073fdf4df7e605cdca3ae27253a2d9a1a264ae"
+    },
+    {
+      "path": "device/virtual-ot/x86_64-ot_kvm_x86_64_6_asic-r0/alarm_profile.json",
+      "mode": "100644",
+      "sha256": "247230344e2ac761f4822dac5ccb820f647a3ea58ec70fa6b7e395cdc5b97bf5"
+    },
+    {
+      "path": "device/virtual-ot/x86_64-ot_kvm_x86_64_6_asic-r0/asic.conf",
+      "mode": "100644",
+      "sha256": "b23d192cd7aa5eb572e6e6867654163aae9ede0b13c9f53b6e1c174120086fc1"
+    },
+    {
+      "path": "device/virtual-ot/x86_64-ot_kvm_x86_64_6_asic-r0/chassis_cli_capability.json",
+      "mode": "100644",
+      "sha256": "1d3d756987eb5a068259a3a7dbe24a640bb09b9071858ad52f5cbf140ba28ceb"
+    },
+    {
+      "path": "device/virtual-ot/x86_64-ot_kvm_x86_64_6_asic-r0/default_sku",
+      "mode": "100644",
+      "sha256": "aa15bd8edd4dc17e71e9d4310e9756223cd2d1db348c3fb98a3c3bb698f3a435"
+    },
+    {
+      "path": "device/virtual-ot/x86_64-ot_kvm_x86_64_6_asic-r0/installer.conf",
+      "mode": "100644",
+      "sha256": "3581e121cd50291128cc38f6e885009a9baf4271f9c4e488886d5a2472372a25"
+    },
+    {
+      "path": "device/virtual-ot/x86_64-ot_kvm_x86_64_6_asic-r0/linecards/E110C/cli_capability.json",
+      "mode": "100644",
+      "sha256": "0a1f8aac9280044245b44f9dda04bef0fb63098ec99ca8974b4ca8f41ad80f05"
+    },
+    {
+      "path": "device/virtual-ot/x86_64-ot_kvm_x86_64_6_asic-r0/linecards/E110C/config_db.json.j2",
+      "mode": "100644",
+      "sha256": "4f78072ce461b7a371f8a2a2b85f328a8b1ea3fd4e79883b2fd34cef7b5a7b1c"
+    },
+    {
+      "path": "device/virtual-ot/x86_64-ot_kvm_x86_64_6_asic-r0/linecards/E110C/flexcounter.json",
+      "mode": "100644",
+      "sha256": "5663447d343b5c7b2d7d583806058b896dfba1d98d8b269a526a69771ae8063e"
+    },
+    {
+      "path": "device/virtual-ot/x86_64-ot_kvm_x86_64_6_asic-r0/linecards/P230C/L1_400G_CA_100GE/config_db.json.j2",
+      "mode": "100644",
+      "sha256": "8238784583b997ca94b0628ff1c5ed5bae2376c9eec93feff307ed8360b97971"
+    },
+    {
+      "path": "device/virtual-ot/x86_64-ot_kvm_x86_64_6_asic-r0/linecards/P230C/cli_capability.json",
+      "mode": "100644",
+      "sha256": "3e96b56ccce6c80bfe48cb18287c434599b425ee7669a5e184f0074ae2a0652a"
+    },
+    {
+      "path": "device/virtual-ot/x86_64-ot_kvm_x86_64_6_asic-r0/linecards/P230C/config_db.json.j2",
+      "mode": "100644",
+      "sha256": "8238784583b997ca94b0628ff1c5ed5bae2376c9eec93feff307ed8360b97971"
+    },
+    {
+      "path": "device/virtual-ot/x86_64-ot_kvm_x86_64_6_asic-r0/linecards/P230C/flexcounter.json",
+      "mode": "100644",
+      "sha256": "f0bce9e04e309422a6001329c188c48846803a6f7ab55af49aecfca92e2dcc30"
+    },
+    {
+      "path": "device/virtual-ot/x86_64-ot_kvm_x86_64_6_asic-r0/platform_asic",
+      "mode": "100644",
+      "sha256": "b20f8715410dd8ea6dcf26247df87c5637f8927d70627153b129675491ef98aa"
+    },
+    {
+      "path": "device/virtual-ot/x86_64-ot_kvm_x86_64_6_asic-r0/plugins/eeprom.py",
+      "mode": "100644",
+      "sha256": "14413179c945d51e5bb4e42e666bfab7ff0564b42791afa16832f613884a78ca"
+    },
+    {
+      "path": "device/virtual-ot/x86_64-ot_kvm_x86_64_6_asic-r0/pmon_daemon_control.json",
+      "mode": "100644",
+      "sha256": "d7856d3aed4040e01a6f09087f073fdf4df7e605cdca3ae27253a2d9a1a264ae"
+    },
+    {
+      "path": "dockers/docker-base-buster/Dockerfile.j2",
+      "mode": "100644",
+      "sha256": "7b11444be96f3208facaf2cf04af80142ea5315727209ed7d568a3796fa04f59"
+    },
+    {
+      "path": "dockers/docker-base-stretch/Dockerfile.j2",
+      "mode": "100644",
+      "sha256": "caa28a84fff9d91f6171951f8ac372ee1a03cb14bd4a73b93b2e87c2f5af71b8"
+    },
+    {
+      "path": "dockers/docker-sonic-mgmt/Dockerfile.j2",
+      "mode": "100755",
+      "sha256": "18cd36bb55604eb48446848313d19f8198aac37c48a9eaf0a5e116a6d5526c27"
+    },
+    {
+      "path": "files/apt/sources.list.j2",
+      "mode": "100644",
+      "sha256": "22039fb45a0a61831b3e7dadeaa13c0fb31e0040b45cdab15dcc24cb5185619f"
+    },
+    {
+      "path": "files/build/versions/default/versions-web",
+      "mode": "100644",
+      "sha256": "6fac91d41ff6983a41d30774544237ccb215cab843a7152f80a246c798bf4932"
+    },
+    {
+      "path": "get_docker-base.sh",
+      "mode": "100755",
+      "sha256": "ab95bf7d98c7a15a762e2e87672a64efb26a4bafb281a124e44e6f428b6f68fb"
+    },
+    {
+      "path": "platform/broadcom/rules.mk",
+      "mode": "100755",
+      "sha256": "f2360953fb965f20c26dbc786bc99b7c33db85561ecfc3a0d51d5d9a725e840b"
+    },
+    {
+      "path": "platform/broadcom/sai.mk",
+      "mode": "100644",
+      "sha256": "7a948636f81966b24e26ec60937ac7e7a2328ea07cc345ba7c76a73fc16a0518"
+    },
+    {
+      "path": "platform/components/docker-gbsyncd-broncos.mk",
+      "mode": "100644",
+      "sha256": "a2c3ef71aecc0d492c20511d6cd9e7ab9d04cdb8fec1d437553564b695e181a1"
+    },
+    {
+      "path": "platform/components/docker-gbsyncd-credo.mk",
+      "mode": "100644",
+      "sha256": "d5c691798c487150f14ea3d6facd7d9cf2e3caabc48af630d5efaac23b4ba8ed"
+    },
+    {
+      "path": "platform/nephos/rules.mk",
+      "mode": "100644",
+      "sha256": "44d9a90b7a9edb14dcaebf683af0df7c9e8efa77e87a5749f201db63ad3223a9"
+    },
+    {
+      "path": "platform/ot-vs/kvm-image.mk",
+      "mode": "100644",
+      "sha256": "f4227ea9910fdfe82950cc965b97341438ed19e240555f832ddc3741ce1f61b5"
+    },
+    {
+      "path": "platform/vs/onie.mk",
+      "mode": "100644",
+      "sha256": "ce9fb038553ddc057a575419483457e0c61476353e13b70278ccac00943d15d7"
+    },
+    {
+      "path": "platform/vs/sonic-gns3a.sh",
+      "mode": "100755",
+      "sha256": "f1fb8d97f635b7a4f48de6e68a73d2e60eea79cc71c48e697170a781d379bdc3"
+    },
+    {
+      "path": "rules/snmpd.mk",
+      "mode": "100644",
+      "sha256": "4f47b8912a4dec6d7853146dd25af9ec51ce13a97b606dbe08f08a86579c1544"
+    },
+    {
+      "path": "rules/sonic-fips.mk",
+      "mode": "100644",
+      "sha256": "e0bce2f3be38d1881af1f8fbba053177fbbe99e3c1ca62aabb7bdfbd408452b2"
+    },
+    {
+      "path": "scripts/build_kvm_image.sh",
+      "mode": "100755",
+      "sha256": "fadca83ffb263943a2fcc36368eab13f6df966dea3c698690a05bb23d47f4e02"
+    },
+    {
+      "path": "scripts/build_mirror_config.sh",
+      "mode": "100755",
+      "sha256": "2b66a40a791806cd9155fe4dd2afcb823034052d695270f641f046c9e5149efb"
+    },
+    {
+      "path": "slave.mk",
+      "mode": "100644",
+      "sha256": "49f8122fb1ee76d74b6419dda66615c6343d059efdd5cf83a38dfb69d4c2eacd"
+    },
+    {
+      "path": "sonic-slave-bookworm/Dockerfile.j2",
+      "mode": "100644",
+      "sha256": "add1602aa68c2ca986b0bca3cb4b6abbf2baef295b5f38539b6d3630a86fa4d0"
+    },
+    {
+      "path": "sonic-slave-bullseye/Dockerfile.j2",
+      "mode": "100644",
+      "sha256": "3574b4c7b01f91c0a918ace46cc744d329079a1d2b7d1c796798d58d9c080c5e"
+    },
+    {
+      "path": "sonic-slave-jessie/Dockerfile.j2",
+      "mode": "100644",
+      "sha256": "8941e71fb853121d011e0d26bc2d3b551d8469211952ebf2e03234616aca2424"
+    },
+    {
+      "path": "sonic-slave-stretch/Dockerfile.j2",
+      "mode": "100644",
+      "sha256": "47803b76623316c57c67d8da76680cf42eece5e5528c22ce8ded1607e6b7510f"
+    },
+    {
+      "path": "src/ixgbe/Makefile",
+      "mode": "100644",
+      "sha256": "efdd968c5bcc34b74b749268528e78722750297481d4004692a60f5cabf9ca80"
+    },
+    {
+      "path": "src/libyang1/Makefile",
+      "mode": "100644",
+      "sha256": "34a99b1ee436e8aa401ce48a68a9e4c9ff5b758752b23eddc0bd4714c897c5b3"
+    },
+    {
+      "path": "src/libyang2/Makefile",
+      "mode": "100644",
+      "sha256": "6f49496dfd610410b7245e0221f9aef0c4002f1f12df7d3817870e78fa9b5749"
+    },
+    {
+      "path": "src/lldpd/Makefile",
+      "mode": "100644",
+      "sha256": "cd7555b1e9174c0e1446962720396d5d37b692dd5b22f2d14d486970b6f07ef9"
+    },
+    {
+      "path": "src/openssh/Makefile",
+      "mode": "100644",
+      "sha256": "a96ef075d6b5bd545881b91b7337dceaa9f93e7deb935740c58df37eb3641cfd"
+    },
+    {
+      "path": "src/snmpd/Makefile",
+      "mode": "100644",
+      "sha256": "24304a07927589d384b9cd16092527528d7ad993c9891b3d87e05f1455673ff7"
+    },
+    {
+      "path": "src/socat/Makefile",
+      "mode": "100644",
+      "sha256": "dfaff625c957f844b45910bac5e3cd42873c74e8fa1a809166c66cb22bbe7d8e"
+    },
+    {
+      "path": "src/swig/Makefile",
+      "mode": "100644",
+      "sha256": "b0198135109662aa9511721627e58bce34dd1105d434ce10a9438772e2fdf5bc"
+    },
+    {
+      "path": "src/thrift/Makefile",
+      "mode": "100644",
+      "sha256": "16627bec8c63c1535ff48e7b90b95070c2ff78cf8b73a3dca3e212e3a2f11a51"
+    }
+  ]
+}

@@ -31,7 +31,7 @@ IMAGE_VERSION="${SONIC_IMAGE_VERSION}"
 
 generate_kvm_image()
 {
-    NUM_ASIC=$1
+    NUM_ASIC=${1:-1}
     if [ $NUM_ASIC == 4 ]; then 
          KVM_IMAGE=$OUTPUT_KVM_4ASIC_IMAGE
          RECOVERY_ISO=$onie_recovery_kvm_4asic_image

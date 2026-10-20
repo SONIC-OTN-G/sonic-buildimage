@@ -17,7 +17,11 @@ KVM_PORT=9000
 
 on_exit()
 {
-    rm -f $kvm_log
+    if [ -n "${kvm_pid:-}" ] && kill -0 "$kvm_pid" 2>/dev/null; then
+        kill "$kvm_pid"
+        wait "$kvm_pid" || true
+    fi
+    rm -f "$kvm_log"
 }
 
 on_error()
@@ -85,7 +89,6 @@ trap on_exit EXIT
 trap on_error ERR
 
 echo "Installing SONiC"
-exit 0
 /usr/bin/kvm -m $MEM \
     -name "onie" \
     -boot "order=cd,once=d" -cdrom "$ONIE_RECOVERY_ISO" \
@@ -111,7 +114,9 @@ echo "to kill kvm:  sudo kill $kvm_pid"
 
 ./install_sonic.py
 
-kill $kvm_pid
+kill "$kvm_pid"
+wait "$kvm_pid" || true
+kvm_pid=
 
 echo "Booting up SONiC"
 
@@ -139,6 +144,8 @@ echo "to kill kvm:  sudo kill $kvm_pid"
 
 ./check_install.py -u $SONIC_USERNAME -P $PASSWD -p $KVM_PORT
 
-kill $kvm_pid
+kill "$kvm_pid"
+wait "$kvm_pid" || true
+kvm_pid=
 
 exit 0

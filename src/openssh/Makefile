@@ -13,8 +13,8 @@ $(addprefix $(DEST)/, $(MAIN_TARGET)): $(DEST)/% :
 	# Remove any stale files
 	rm -rf ./openssh-$(OPENSSH_VERSION)
 
-	# Get openssh release, debian files
-	dget https://security.debian.org/pool/updates/main/o/openssh/openssh_$(OPENSSH_VERSION_FULL).dsc
+	# Pin the archive: superseded releases are removed from security.debian.org.
+	dget https://snapshot.debian.org/archive/debian/20251001T000000Z/pool/main/o/openssh/openssh_$(OPENSSH_VERSION_FULL).dsc
 	pushd ./openssh-$(OPENSSH_VERSION)
 
 	# Create a git repository here for stg to apply patches

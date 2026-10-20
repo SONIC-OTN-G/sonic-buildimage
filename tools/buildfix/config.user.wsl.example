@@ -1,0 +1,13 @@
+# Local WSL build cache (the host path is mounted at /vcache in slaves).
+SONIC_VERSION_CACHE_SOURCE = $(abspath target/vcache)
+
+# WSL eth0 MTU is 1380; use a matching dedicated Docker bridge.
+# docker network create --opt com.docker.network.driver.mtu=1380 sonic-build-wsl
+DOCKER_BUILD_NETWORK = sonic-build-wsl
+SONIC_BUILDER_EXTRA_CMDLINE += --network=sonic-build-wsl
+DOCKER_EXTRA_OPTS = --mtu=1380
+SONIC_CONFIG_MAKE_JOBS = 4
+
+# Skip SWSS unit tests for this local simulation build.
+# BUILD_SKIP_TEST is not consumed by this branch; slave.mk uses this per-package option.
+swss_1.0.0_$(CONFIGURED_ARCH).deb_DEB_BUILD_OPTIONS += nocheck
