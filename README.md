@@ -1,439 +1,217 @@
-*master builds*:
+# SONiC-OTN 本地 QEMU 仿真构建与测试手册
 
-[![Broadcom](https://dev.azure.com/mssonic/build/_apis/build/status/broadcom/Azure.sonic-buildimage.official.broadcom?branchName=master&label=Broadcom)](https://dev.azure.com/mssonic/build/_build/latest?definitionId=138&branchName=master)
-[![Centec](https://dev.azure.com/mssonic/build/_apis/build/status/centec/Azure.sonic-buildimage.official.centec?branchName=master&label=Centec)](https://dev.azure.com/mssonic/build/_build/latest?definitionId=143&branchName=master)
-[![Centec(arm64)](https://dev.azure.com/mssonic/build/_apis/build/status/centec/Azure.sonic-buildimage.official.centec-arm64?branchName=master&label=Centec-arm64)](https://dev.azure.com/mssonic/build/_build/latest?definitionId=140&branchName=master)
-[![Marvell-Teralynx](https://dev.azure.com/mssonic/build/_apis/build/status/innovium/Azure.sonic-buildimage.official.marvell-teralynx?branchName=master&label=Marvell-Teralynx)](https://dev.azure.com/mssonic/build/_build/latest?definitionId=148&branchName=master)
-[![Mellanox](https://dev.azure.com/mssonic/build/_apis/build/status/mellanox/Azure.sonic-buildimage.official.mellanox?branchName=master&label=Mellanox)](https://dev.azure.com/mssonic/build/_build/latest?definitionId=139&branchName=master)
-[![Marvell(armhf)](https://dev.azure.com/mssonic/build/_apis/build/status/marvell/Azure.sonic-buildimage.official.marvell-armhf?branchName=master&label=Marvell-armhf)](https://dev.azure.com/mssonic/build/_build/latest?definitionId=141&branchName=master)
-[![Marvell(arm64)](https://dev.azure.com/mssonic/build/_apis/build/status/marvell/Azure.sonic-buildimage.official.marvell-arm64?branchName=master&label=Marvell-arm64)](https://dev.azure.com/mssonic/build/_build/latest?definitionId=999&branchName=master)
-[![Nephos](https://dev.azure.com/mssonic/build/_apis/build/status/nephos/Azure.sonic-buildimage.official.nephos?branchName=master&label=Nephos)](https://dev.azure.com/mssonic/build/_build/latest?definitionId=149&branchName=master)
-[![Nvidia-Bluefield](https://dev.azure.com/mssonic/build/_apis/build/status/nvidia/Azure.sonic-buildimage.official.nvidia-bluefield?branchName=master&label=Nvidia-Bluefield)](https://dev.azure.com/mssonic/build/_build/latest?definitionId=1665&branchName=master)
-[![Pensando](https://dev.azure.com/mssonic/build/_apis/build/status/pensando/Azure.sonic-buildimage.official.pensando?branchName=master&label=Pensando)](https://dev.azure.com/mssonic/build/_build/latest?definitionId=1366&branchName=master)
+**目标环境**　x86-64 Linux 宿主机，Docker 构建，QEMU/KVM 运行，SONiC-OTN Bookworm 客体。本文以四 ASIC 平台为例，槽位 1 使用 P230C，槽位 2 使用 E110C。第 3 节给出镜像构建流程，第 4 节说明如何直接启动已有系统盘，第 5 节列出业务验收步骤。已有工作盘的实测结果见第 4 节末尾。
 
-[![VS](https://dev.azure.com/mssonic/build/_apis/build/status/vs/Azure.sonic-buildimage.official.vs?branchName=master&label=VS)](https://dev.azure.com/mssonic/build/_build/latest?definitionId=142&branchName=master)
+**源码范围**　本分支包含顶层构建源码、设备模板、下载源修复、子模块版本指针和四个构建补丁。首次构建需要联网获取子模块、Debian 软件包、容器基础层和 ONIE 恢复 ISO。已在该源码基线上验证四个补丁的首次应用与重复执行。本版尚未完成从干净环境全量编译到四 ASIC 冷启动的验收。已知失败点是构建期间客体执行 `show version` 时无法连接 Redis。下文给出验收判据和定位步骤。
 
-*202405 builds*:
+## 1　准备构建机
 
-[![Broadcom](https://dev.azure.com/mssonic/build/_apis/build/status/broadcom/Azure.sonic-buildimage.official.broadcom?branchName=202405&label=Broadcom)](https://dev.azure.com/mssonic/build/_build/latest?definitionId=138&branchName=202405)
-[![Centec](https://dev.azure.com/mssonic/build/_apis/build/status/centec/Azure.sonic-buildimage.official.centec?branchName=202405&label=Centec)](https://dev.azure.com/mssonic/build/_build/latest?definitionId=143&branchName=202405)
-[![Centec(arm64)](https://dev.azure.com/mssonic/build/_apis/build/status/centec/Azure.sonic-buildimage.official.centec-arm64?branchName=202405&label=Centec-arm64)](https://dev.azure.com/mssonic/build/_build/latest?definitionId=140&branchName=202405)
-[![Innovium](https://dev.azure.com/mssonic/build/_apis/build/status/innovium/Azure.sonic-buildimage.official.innovium?branchName=202405&label=Innovium)](https://dev.azure.com/mssonic/build/_build/latest?definitionId=148&branchName=202405)
-[![Mellanox](https://dev.azure.com/mssonic/build/_apis/build/status/mellanox/Azure.sonic-buildimage.official.mellanox?branchName=202405&label=Mellanox)](https://dev.azure.com/mssonic/build/_build/latest?definitionId=139&branchName=202405)
-[![Marvell(armhf)](https://dev.azure.com/mssonic/build/_apis/build/status/marvell/Azure.sonic-buildimage.official.marvell-armhf?branchName=202405&label=Marvell-armhf)](https://dev.azure.com/mssonic/build/_build/latest?definitionId=141&branchName=202405)
-[![Marvell(arm64)](https://dev.azure.com/mssonic/build/_apis/build/status/marvell/Azure.sonic-buildimage.official.marvell-arm64?branchName=202405&label=Marvell-arm64)](https://dev.azure.com/mssonic/build/_build/latest?definitionId=999&branchName=202405)
-[![Nephos](https://dev.azure.com/mssonic/build/_apis/build/status/nephos/Azure.sonic-buildimage.official.nephos?branchName=202405&label=Nephos)](https://dev.azure.com/mssonic/build/_build/latest?definitionId=149&branchName=202405)
-[![Nvidia-Bluefield](https://dev.azure.com/mssonic/build/_apis/build/status/nvidia/Azure.sonic-buildimage.official.nvidia-bluefield?branchName=202405&label=Nvidia-Bluefield)](https://dev.azure.com/mssonic/build/_build/latest?definitionId=1665&branchName=202405)
-[![Pensando](https://dev.azure.com/mssonic/build/_apis/build/status/pensando/Azure.sonic-buildimage.official.pensando?branchName=202405&label=Pensando)](https://dev.azure.com/mssonic/build/_build/latest?definitionId=1366&branchName=202405)
-[![VS](https://dev.azure.com/mssonic/build/_apis/build/status/vs/Azure.sonic-buildimage.official.vs?branchName=202405&label=VS)](https://dev.azure.com/mssonic/build/_build/latest?definitionId=142&branchName=202405)
+使用支持硬件虚拟化的多核 x86-64 主机。构建目录和 Docker 数据目录合计至少预留 300 GB 可用空间；若位于不同分区，分别检查余量。构建脚本给安装虚拟机分配 8 GiB 内存，宿主还要同时运行 Docker 和编译进程，建议从 16 GiB 内存起步。WSL2 或其他虚拟机须向 Linux 暴露嵌套 KVM，源码应放在支持 Unix 权限和符号链接的 Linux 文件系统中。
 
-*202311 builds*:
+以下为 Ubuntu 22.04、系统 Python 3.10 的准备示例。在 Bash 中运行。已有可用 Docker Engine 的主机可沿用现有安装，下面的 `docker.io` 适用于尚未安装 Docker 的主机。
 
-[![Broadcom](https://dev.azure.com/mssonic/build/_apis/build/status/broadcom/Azure.sonic-buildimage.official.broadcom?branchName=202311&label=Broadcom)](https://dev.azure.com/mssonic/build/_build/latest?definitionId=138&branchName=202311)
-[![Centec](https://dev.azure.com/mssonic/build/_apis/build/status/centec/Azure.sonic-buildimage.official.centec?branchName=202311&label=Centec)](https://dev.azure.com/mssonic/build/_build/latest?definitionId=143&branchName=202311)
-[![Centec(arm64)](https://dev.azure.com/mssonic/build/_apis/build/status/centec/Azure.sonic-buildimage.official.centec-arm64?branchName=202311&label=Centec-arm64)](https://dev.azure.com/mssonic/build/_build/latest?definitionId=140&branchName=202311)
-[![Innovium](https://dev.azure.com/mssonic/build/_apis/build/status/innovium/Azure.sonic-buildimage.official.innovium?branchName=202311&label=Innovium)](https://dev.azure.com/mssonic/build/_build/latest?definitionId=148&branchName=202311)
-[![Mellanox](https://dev.azure.com/mssonic/build/_apis/build/status/mellanox/Azure.sonic-buildimage.official.mellanox?branchName=202311&label=Mellanox)](https://dev.azure.com/mssonic/build/_build/latest?definitionId=139&branchName=202311)
-[![Marvell(armhf)](https://dev.azure.com/mssonic/build/_apis/build/status/marvell/Azure.sonic-buildimage.official.marvell-armhf?branchName=202311&label=Marvell-armhf)](https://dev.azure.com/mssonic/build/_build/latest?definitionId=141&branchName=202311)
-[![Marvell(arm64)](https://dev.azure.com/mssonic/build/_apis/build/status/marvell/Azure.sonic-buildimage.official.marvell-arm64?branchName=202311&label=Marvell-arm64)](https://dev.azure.com/mssonic/build/_build/latest?definitionId=999&branchName=202311)
-[![VS](https://dev.azure.com/mssonic/build/_apis/build/status/vs/Azure.sonic-buildimage.official.vs?branchName=202311&label=VS)](https://dev.azure.com/mssonic/build/_build/latest?definitionId=142&branchName=202311)
-
-*202305 builds*:
-
-[![Barefoot](https://dev.azure.com/mssonic/build/_apis/build/status/barefoot/Azure.sonic-buildimage.official.barefoot?branchName=202205&label=Barefoot)](https://dev.azure.com/mssonic/build/_build/latest?definitionId=146&branchName=202305)
-[![Broadcom](https://dev.azure.com/mssonic/build/_apis/build/status/broadcom/Azure.sonic-buildimage.official.broadcom?branchName=202305&label=Broadcom)](https://dev.azure.com/mssonic/build/_build/latest?definitionId=138&branchName=202305)
-[![Centec](https://dev.azure.com/mssonic/build/_apis/build/status/centec/Azure.sonic-buildimage.official.centec?branchName=202305&label=Centec)](https://dev.azure.com/mssonic/build/_build/latest?definitionId=143&branchName=202305)
-[![Centec(arm64)](https://dev.azure.com/mssonic/build/_apis/build/status/centec/Azure.sonic-buildimage.official.centec-arm64?branchName=202305&label=Centec-arm64)](https://dev.azure.com/mssonic/build/_build/latest?definitionId=140&branchName=202305)
-[![Innovium](https://dev.azure.com/mssonic/build/_apis/build/status/innovium/Azure.sonic-buildimage.official.innovium?branchName=202305&label=Innovium)](https://dev.azure.com/mssonic/build/_build/latest?definitionId=148&branchName=202305)
-[![Mellanox](https://dev.azure.com/mssonic/build/_apis/build/status/mellanox/Azure.sonic-buildimage.official.mellanox?branchName=202305&label=Mellanox)](https://dev.azure.com/mssonic/build/_build/latest?definitionId=139&branchName=202305)
-[![Marvell(armhf)](https://dev.azure.com/mssonic/build/_apis/build/status/marvell/Azure.sonic-buildimage.official.marvell-armhf?branchName=202305&label=Marvell-armhf)](https://dev.azure.com/mssonic/build/_build/latest?definitionId=141&branchName=202305)
-[![Nephos](https://dev.azure.com/mssonic/build/_apis/build/status/nephos/Azure.sonic-buildimage.official.nephos?branchName=202305&label=Nephos)](https://dev.azure.com/mssonic/build/_build/latest?definitionId=149&branchName=202305)
-[![VS](https://dev.azure.com/mssonic/build/_apis/build/status/vs/Azure.sonic-buildimage.official.vs?branchName=202305&label=VS)](https://dev.azure.com/mssonic/build/_build/latest?definitionId=142&branchName=202305)
-
-*202211 builds*:
-
-[![Barefoot](https://dev.azure.com/mssonic/build/_apis/build/status/barefoot/Azure.sonic-buildimage.official.barefoot?branchName=202205&label=Barefoot)](https://dev.azure.com/mssonic/build/_build/latest?definitionId=146&branchName=202211)
-[![Broadcom](https://dev.azure.com/mssonic/build/_apis/build/status/broadcom/Azure.sonic-buildimage.official.broadcom?branchName=202211&label=Broadcom)](https://dev.azure.com/mssonic/build/_build/latest?definitionId=138&branchName=202211)
-[![Centec](https://dev.azure.com/mssonic/build/_apis/build/status/centec/Azure.sonic-buildimage.official.centec?branchName=202211&label=Centec)](https://dev.azure.com/mssonic/build/_build/latest?definitionId=143&branchName=202211)
-[![Centec(arm64)](https://dev.azure.com/mssonic/build/_apis/build/status/centec/Azure.sonic-buildimage.official.centec-arm64?branchName=202211&label=Centec-arm64)](https://dev.azure.com/mssonic/build/_build/latest?definitionId=140&branchName=202211)
-[![Innovium](https://dev.azure.com/mssonic/build/_apis/build/status/innovium/Azure.sonic-buildimage.official.innovium?branchName=202211&label=Innovium)](https://dev.azure.com/mssonic/build/_build/latest?definitionId=148&branchName=202211)
-[![Mellanox](https://dev.azure.com/mssonic/build/_apis/build/status/mellanox/Azure.sonic-buildimage.official.mellanox?branchName=202211&label=Mellanox)](https://dev.azure.com/mssonic/build/_build/latest?definitionId=139&branchName=202211)
-[![Marvell(armhf)](https://dev.azure.com/mssonic/build/_apis/build/status/marvell/Azure.sonic-buildimage.official.marvell-armhf?branchName=202211&label=Marvell-armhf)](https://dev.azure.com/mssonic/build/_build/latest?definitionId=141&branchName=202211)
-[![Nephos](https://dev.azure.com/mssonic/build/_apis/build/status/nephos/Azure.sonic-buildimage.official.nephos?branchName=202211&label=Nephos)](https://dev.azure.com/mssonic/build/_build/latest?definitionId=149&branchName=202211)
-[![VS](https://dev.azure.com/mssonic/build/_apis/build/status/vs/Azure.sonic-buildimage.official.vs?branchName=202211&label=VS)](https://dev.azure.com/mssonic/build/_build/latest?definitionId=142&branchName=202211)
-
-*202205 builds*:
-
-[![Barefoot](https://dev.azure.com/mssonic/build/_apis/build/status/barefoot/Azure.sonic-buildimage.official.barefoot?branchName=202205&label=Barefoot)](https://dev.azure.com/mssonic/build/_build/latest?definitionId=146&branchName=202205)
-[![Broadcom](https://dev.azure.com/mssonic/build/_apis/build/status/broadcom/Azure.sonic-buildimage.official.broadcom?branchName=202205&label=Broadcom)](https://dev.azure.com/mssonic/build/_build/latest?definitionId=138&branchName=202205)
-[![Centec](https://dev.azure.com/mssonic/build/_apis/build/status/centec/Azure.sonic-buildimage.official.centec?branchName=202205&label=Centec)](https://dev.azure.com/mssonic/build/_build/latest?definitionId=143&branchName=202205)
-[![Centec(arm64)](https://dev.azure.com/mssonic/build/_apis/build/status/centec/Azure.sonic-buildimage.official.centec-arm64?branchName=202205&label=Centec-arm64)](https://dev.azure.com/mssonic/build/_build/latest?definitionId=140&branchName=202205)
-[![Innovium](https://dev.azure.com/mssonic/build/_apis/build/status/innovium/Azure.sonic-buildimage.official.innovium?branchName=202205&label=Innovium)](https://dev.azure.com/mssonic/build/_build/latest?definitionId=148&branchName=202205)
-[![Mellanox](https://dev.azure.com/mssonic/build/_apis/build/status/mellanox/Azure.sonic-buildimage.official.mellanox?branchName=202205&label=Mellanox)](https://dev.azure.com/mssonic/build/_build/latest?definitionId=139&branchName=202205)
-[![Marvell(armhf)](https://dev.azure.com/mssonic/build/_apis/build/status/marvell/Azure.sonic-buildimage.official.marvell-armhf?branchName=202205&label=Marvell-armhf)](https://dev.azure.com/mssonic/build/_build/latest?definitionId=141&branchName=202205)
-[![Nephos](https://dev.azure.com/mssonic/build/_apis/build/status/nephos/Azure.sonic-buildimage.official.nephos?branchName=202205&label=Nephos)](https://dev.azure.com/mssonic/build/_build/latest?definitionId=149&branchName=202205)
-[![VS](https://dev.azure.com/mssonic/build/_apis/build/status/vs/Azure.sonic-buildimage.official.vs?branchName=202205&label=VS)](https://dev.azure.com/mssonic/build/_build/latest?definitionId=142&branchName=202205)
-
-*202111 builds*:
-
-[![Barefoot](https://dev.azure.com/mssonic/build/_apis/build/status/barefoot/Azure.sonic-buildimage.official.barefoot?branchName=202111&label=Barefoot)](https://dev.azure.com/mssonic/build/_build/latest?definitionId=146&branchName=202111)
-[![Broadcom](https://dev.azure.com/mssonic/build/_apis/build/status/broadcom/Azure.sonic-buildimage.official.broadcom?branchName=202111&label=Broadcom)](https://dev.azure.com/mssonic/build/_build/latest?definitionId=138&branchName=202111)
-[![Centec](https://dev.azure.com/mssonic/build/_apis/build/status/centec/Azure.sonic-buildimage.official.centec?branchName=202111&label=Centec)](https://dev.azure.com/mssonic/build/_build/latest?definitionId=143&branchName=202111)
-[![Centec(arm64)](https://dev.azure.com/mssonic/build/_apis/build/status/centec/Azure.sonic-buildimage.official.centec-arm64?branchName=202111&label=Centec-arm64)](https://dev.azure.com/mssonic/build/_build/latest?definitionId=140&branchName=202111)
-[![Innovium](https://dev.azure.com/mssonic/build/_apis/build/status/innovium/Azure.sonic-buildimage.official.innovium?branchName=202111&label=Innovium)](https://dev.azure.com/mssonic/build/_build/latest?definitionId=148&branchName=202111)
-[![Mellanox](https://dev.azure.com/mssonic/build/_apis/build/status/mellanox/Azure.sonic-buildimage.official.mellanox?branchName=202111&label=Mellanox)](https://dev.azure.com/mssonic/build/_build/latest?definitionId=139&branchName=202111)
-[![Marvell(armhf)](https://dev.azure.com/mssonic/build/_apis/build/status/marvell/Azure.sonic-buildimage.official.marvell-armhf?branchName=202111&label=Marvell-armhf)](https://dev.azure.com/mssonic/build/_build/latest?definitionId=141&branchName=202111)
-[![Nephos](https://dev.azure.com/mssonic/build/_apis/build/status/nephos/Azure.sonic-buildimage.official.nephos?branchName=202111&label=Nephos)](https://dev.azure.com/mssonic/build/_build/latest?definitionId=149&branchName=202111)
-[![VS](https://dev.azure.com/mssonic/build/_apis/build/status/vs/Azure.sonic-buildimage.official.vs?branchName=202111&label=VS)](https://dev.azure.com/mssonic/build/_build/latest?definitionId=142&branchName=202111)
-
-*202012 builds*:
-
-[![Barefoot](https://dev.azure.com/mssonic/build/_apis/build/status/barefoot/Azure.sonic-buildimage.official.barefoot?branchName=202012&label=Barefoot)](https://dev.azure.com/mssonic/build/_build/latest?definitionId=146&branchName=202012)
-[![Broadcom](https://dev.azure.com/mssonic/build/_apis/build/status/broadcom/Azure.sonic-buildimage.official.broadcom?branchName=202012&label=Broadcom)](https://dev.azure.com/mssonic/build/_build/latest?definitionId=138&branchName=202012)
-[![Centec](https://dev.azure.com/mssonic/build/_apis/build/status/centec/Azure.sonic-buildimage.official.centec?branchName=202012&label=Centec)](https://dev.azure.com/mssonic/build/_build/latest?definitionId=143&branchName=202012)
-[![Centec(arm64)](https://dev.azure.com/mssonic/build/_apis/build/status/centec/Azure.sonic-buildimage.official.centec-arm64?branchName=202012&label=Centec-arm64)](https://dev.azure.com/mssonic/build/_build/latest?definitionId=140&branchName=202012)
-[![Innovium](https://dev.azure.com/mssonic/build/_apis/build/status/innovium/Azure.sonic-buildimage.official.innovium?branchName=202012&label=Innovium)](https://dev.azure.com/mssonic/build/_build/latest?definitionId=148&branchName=202012)
-[![Marvell(armhf)](https://dev.azure.com/mssonic/build/_apis/build/status/marvell/Azure.sonic-buildimage.official.marvell-armhf?branchName=202012&label=Marvell-armhf)](https://dev.azure.com/mssonic/build/_build/latest?definitionId=141&branchName=202012)
-[![Mellanox](https://dev.azure.com/mssonic/build/_apis/build/status/mellanox/Azure.sonic-buildimage.official.mellanox?branchName=202012&label=Mellanox)](https://dev.azure.com/mssonic/build/_build/latest?definitionId=139&branchName=202012)
-[![Nephos](https://dev.azure.com/mssonic/build/_apis/build/status/nephos/Azure.sonic-buildimage.official.nephos?branchName=202012&label=Nephos)](https://dev.azure.com/mssonic/build/_build/latest?definitionId=149&branchName=202012)
-[![VS](https://dev.azure.com/mssonic/build/_apis/build/status/vs/Azure.sonic-buildimage.official.vs?branchName=202012&label=VS)](https://dev.azure.com/mssonic/build/_build/latest?definitionId=142&branchName=202012)
-
-*201911 builds*:
-
-[![Barefoot](https://dev.azure.com/mssonic/build/_apis/build/status/barefoot/Azure.sonic-buildimage.official.barefoot?branchName=201911&label=Barefoot)](https://dev.azure.com/mssonic/build/_build/latest?definitionId=146&branchName=201911)
-[![Broadcom](https://dev.azure.com/mssonic/build/_apis/build/status/broadcom/Azure.sonic-buildimage.official.broadcom?branchName=201911&label=Broadcom)](https://dev.azure.com/mssonic/build/_build/latest?definitionId=138&branchName=201911)
-[![Innovium](https://dev.azure.com/mssonic/build/_apis/build/status/innovium/Azure.sonic-buildimage.official.innovium?branchName=201911&label=Innovium)](https://dev.azure.com/mssonic/build/_build/latest?definitionId=148&branchName=201911)
-[![Mellanox](https://dev.azure.com/mssonic/build/_apis/build/status/mellanox/Azure.sonic-buildimage.official.mellanox?branchName=201911&label=Mellanox)](https://dev.azure.com/mssonic/build/_build/latest?definitionId=139&branchName=201911)
-[![Nephos](https://dev.azure.com/mssonic/build/_apis/build/status/nephos/Azure.sonic-buildimage.official.nephos?branchName=201911&label=Nephos)](https://dev.azure.com/mssonic/build/_build/latest?definitionId=149&branchName=201911)
-[![VS](https://dev.azure.com/mssonic/build/_apis/build/status/vs/Azure.sonic-buildimage.official.vs?branchName=201911&label=VS)](https://dev.azure.com/mssonic/build/_build/latest?definitionId=142&branchName=201911)
-
-*201811 builds*:
-
-[![Broadcom](https://dev.azure.com/mssonic/build/_apis/build/status/broadcom/Azure.sonic-buildimage.official.broadcom?branchName=201811&label=Broadcom)](https://dev.azure.com/mssonic/build/_build/latest?definitionId=138&branchName=201811)
-[![Mellanox](https://dev.azure.com/mssonic/build/_apis/build/status/mellanox/Azure.sonic-buildimage.official.mellanox?branchName=201811&label=Mellanox)](https://dev.azure.com/mssonic/build/_build/latest?definitionId=139&branchName=201811)
-[![Innovium](https://dev.azure.com/mssonic/build/_apis/build/status/innovium/Azure.sonic-buildimage.official.innovium?branchName=201811&label=Innovium)](https://dev.azure.com/mssonic/build/_build/latest?definitionId=148&branchName=201811)
-[![Nephos](https://dev.azure.com/mssonic/build/_apis/build/status/nephos/Azure.sonic-buildimage.official.nephos?branchName=201811&label=Nephos)](https://dev.azure.com/mssonic/build/_build/latest?definitionId=149&branchName=201811)
-[![VS](https://dev.azure.com/mssonic/build/_apis/build/status/vs/Azure.sonic-buildimage.official.vs?branchName=201811&label=VS)](https://dev.azure.com/mssonic/build/_build/latest?definitionId=142&branchName=201811)
-
-# Notice
-This branch is forked from native SONiC, and SONiC-OTN group are working on merging OTN implementations to this branch. 
-We can't guarantee all OTN features are working on this branch until it's released.
-
-If you want to test and play with SONiC-OTN system on virtual machine, please switch to the [otn_legacy](https://github.com/sonic-otn/sonic-buildimage/tree/otn_legacy) branch.
-## SONiC Image Azure Pipelines
-
-All SONiC project build pipeline could be found at [Download Portal for SONiC Images](https://sonic-build.azurewebsites.net)
-
-# sonic-buildimage
-
-## Build SONiC Switch Images
-
-# Description
-
-Following are the instructions on how to build an [(ONIE)](https://github.com/opencomputeproject/onie)
-compatible network operating system (NOS) installer image for network switches,
-and also how to build docker images running inside the NOS.
-Note that SONiC images are build per ASIC platform.
-Switches using the same ASIC platform share a common image.
-For a list of supported switches and ASIC, please refer to this [list](https://github.com/sonic-net/SONiC/wiki/Supported-Devices-and-Platforms)
-
-# Hardware
-
-Any server can be a build image server as long as it has:
-
-* Multiple cores to increase build speed
-* Plenty of RAM (less than 8 GiB is likely to cause issues)
-* 300G of free disk space
-* KVM Virtualization Support.
-
-> Note: If you are in a VM, make sure you have support for nested virtualization.
-> Some cases (e.g. building OVS image) also requires extra configuration
-> options to expose the full KVM interface to the VM
-> (e.g. [the KVM paravirtualization support on VirtualBox](https://www.virtualbox.org/manual/ch10.html#gimproviders)).
-
-A good choice of OS for building SONiC is currently Ubuntu 20.04.
-
-## Prerequisites
-
-* Install pip and jinja in host build machine, execute below commands
-   if j2/j2cli is not available:
-
-```shell
-sudo apt install -y python3-pip
-pip3 install --user j2cli
+```bash
+sudo apt-get update
+sudo apt-get install -y git make curl ca-certificates python3-venv qemu-system-x86 qemu-utils openssh-client gzip
+sudo apt-get install -y docker.io
+sudo systemctl enable --now docker
+sudo usermod -aG docker,kvm "$USER"
 ```
 
-* Install [Docker](https://docs.docker.com/engine/install/) and configure your
-  system to allow running the 'docker' command without 'sudo':
-  * Add current user to the docker group: `sudo gpasswd -a ${USER} docker`
-  * Log out and log back in so that your group membership is re-evaluated
-  * If you are using Linux kernel 5.3 or newer, then you must use Docker 20.10.10 or newer. This is because older Docker versions did not allow the `clone3` syscall, which is now used in Bookworm.
+重新登录使组权限生效。选择一个 Linux 工作目录，在其中创建工具环境。后续构建使用普通用户。j2cli 依赖旧版 Python 的 imp 模块，示例使用 Python 3.10。
 
-> Note: If a previous installation of Docker using snap was present on the
-> system, remove it and also remove docker from snap before reinstallating docker.
-> This will avoid [known bugs that falsely report read-only filesystems issues](https://stackoverflow.com/questions/52526219/docker-mkdir-read-only-file-system)
-> during the build process.
-
-## Clone the repository with all the git submodules
-
-To clone the code repository recursively:
-
-```shell
-git clone --recurse-submodules https://github.com/sonic-net/sonic-buildimage.git
+```bash
+python3 -m venv .qemu-build-tools
+source .qemu-build-tools/bin/activate
+python -m pip install 'j2cli==0.3.10' 'setuptools<81'
+j2 --version
+docker version
+test "$(uname -m)" = x86_64 && test -r /dev/kvm && test -w /dev/kvm && echo 'KVM ready'
+df -h .
+docker info --format 'Docker data root: {{.DockerRootDir}}'
 ```
 
-## Usage
+确认 j2 打印版本、Docker 同时显示 Client 和 Server、终端输出 `KVM ready`。使用 WSL 的 Docker 集成时，还应确认 Docker 所用 Linux 后端能把 KVM 设备传给构建容器。
 
-To build SONiC installer image and docker images, run the following commands:
+## 2　从 GitHub 克隆构建源码
 
-```shell
-# Ensure the 'overlay' module is loaded on your development system
-sudo modprobe overlay
+在第 1 节的工作目录中执行以下命令，克隆本仓库的 `qemu_otn_pre` 分支。迁移时采用的构建源码基线为 `160e8f92b0c797392afb76364e8a4ee61675cc9b`。子模块由第 3 节的构建入口统一初始化并应用补丁。
 
-# Enter the source directory
+```bash
+git clone --branch qemu_otn_pre --single-branch https://github.com/SONIC-OTN-G/sonic-buildimage.git
 cd sonic-buildimage
-
-# (Optional) Checkout a specific branch. By default, it uses master branch.
-# For example, to checkout the branch 201911, use "git checkout 201911"
-git checkout [branch_name]
-
-# Execute make init once after cloning the repo,
-# or after fetching remote repo with submodule updates
-make init
-
-# Execute make configure once to configure ASIC
-make configure PLATFORM=[ASIC_VENDOR]
-
-# Build SONiC image with 4 jobs in parallel.
-# Note: You can set this higher, but 4 is a good number for most cases
-#       and is well-tested.
-make SONIC_BUILD_JOBS=4 all
 ```
 
-The supported ASIC vendors are:
+### 此版本包含的下载源修复
 
-* PLATFORM=barefoot
-* PLATFORM=broadcom
-* PLATFORM=marvell
-* PLATFORM=mellanox
-* PLATFORM=centec
-* PLATFORM=nephos
-* PLATFORM=nvidia-bluefield
-* PLATFORM=marvell-teralynx
-* PLATFORM=vs
+| 下载环节 | 固定版本采用的处理 | 源码内的核对位置 |
+|---|---|---|
+| Debian 构建环境 | 按发行版生成源列表。Bullseye 默认使用 Debian 归档和 2025-01-13 安全快照；安全仓库的 suite 由模板按地址生成。Buster 使用旧版 security 布局。启用镜像快照模式时按该模式的规则生成。 | `scripts/build_mirror_config.sh`、`files/apt/sources.list.j2` |
+| Go 和组件归档 | Go 压缩包使用替代下载入口；多项原 sonicstorage 依赖改用 packages.trafficmanager.net 的 public 路径，并保留锁文件中的内容校验值。 | `sonic-slave-bullseye/Dockerfile.j2`、`files/build/versions/default/versions-web`、`tools/buildfix/patches/` |
+| OpenSSH 源码包 | 从 2025-10-01 Debian 快照获取与打包规则匹配的源码版本。 | `src/openssh/Makefile` |
+| OT-VS 安装介质 | 分别声明单、四、六 ASIC 恢复 ISO，从 ot_kvm_onie 的 v1.0 发布下载，并作为 KVM 目标依赖。 | `platform/ot-vs/onie.mk`、`platform/ot-vs/kvm-image.mk` |
 
-The supported OTN vendors are:
-* PLATFORM=ot-vs  
-  
-Please refer to [README.otn.md](./README.otn.md) for more sonic-otn information.
+这些修复已进入代码。接收者无需手工批量替换 URL。上游服务和网络连通性仍会影响首次下载。
 
-## Usage for ARM Architecture
+## 3　初始化、选平台、编译镜像
 
-```shell
-sudo apt-get install --allow-downgrades -y docker-ce=5:18.09.0~3-0~ubuntu-xenial
-sudo apt-get install --allow-downgrades -y docker-ce-cli=5:18.09.0~3-0~ubuntu-xenial
+以下命令从刚检出的源码根目录运行。使用源码内的构建入口，使 VPP、BMP、Linux 内核和 REST API 的补丁应用到各自锁定的提交。示例为新检出目录写入项目内缓存设置，沿用默认 Docker 网络和软件包测试策略。
+
+```bash
+set -euo pipefail
+mkdir -p target/vcache
+printf '%s\n' 'SONIC_VERSION_CACHE_SOURCE = $(abspath target/vcache)' > rules/config.user
+bash tools/buildfix/make init 2>&1 | tee init.log
+bash tools/buildfix/make configure PLATFORM=ot-vs 2>&1 | tee configure.log
+bash tools/buildfix/make SONIC_BUILD_JOBS=4 BUILD_MULTIASIC_KVM=y \
+    target/sonic-ot-vs.img.gz 2>&1 | tee build.log
 ```
 
-To build Arm32 bit for (ARMHF) platform
+构建会生成 Debian 包和运行容器，封装 `target/sonic-ot-vs.bin` 安装器，再由 QEMU 挂载对应 ONIE ISO、安装介质和空 QCOW2 盘。安装完成后，脚本从系统盘再次引导，在客体中执行 `uptime`、`show version`、`show platform summary` 和 `sync`。每个规格通过客体检查后才压缩其系统盘。多 ASIC 开关开启时按单、四、六 ASIC 顺序生成。
 
-```shell
-# Execute make configure once to configure ASIC and ARCH
-make configure PLATFORM=[ASIC_VENDOR] PLATFORM_ARCH=armhf
-make target/sonic-[ASIC_VENDER]-armhf.bin
+**构建通过条件**　上述 make 返回 0，且以下三个压缩盘都存在并通过完整性检查。日志末尾的 make 错误、单独出现的安装器或未压缩工作盘均不能证明整个目标完成。
+
+```bash
+for disk in target/sonic-{ot-vs,4asic-ot-vs,6asic-ot-vs}.img.gz; do
+    test -s "$disk"
+    gzip -t "$disk"
+    sha256sum "$disk"
+done
 ```
 
-_example:_
+## 4　启动四 ASIC 仿真机
 
-```shell
-make configure PLATFORM=marvell PLATFORM_ARCH=armhf
-make target/sonic-marvell-armhf.bin
+在宿主机源码根目录运行。将压缩镜像解压为基盘；若只有安装完成的未压缩工作盘，可复制该盘作为基盘。将基盘设为只读，再创建可写覆盖盘；后续测试的变更都写入覆盖盘。以下准备命令使用新的实验目录，只执行一次。磁盘扩展名为 .img，构建脚本创建的实际格式为 QCOW2。
+
+```bash
+set -euo pipefail
+mkdir qemu-lab
+cd qemu-lab
+if test -s ../target/sonic-4asic-ot-vs.img.gz; then
+    gzip -dc ../target/sonic-4asic-ot-vs.img.gz > base.qcow2
+else
+    # 仅供验证已安装的工作盘；先确认构建进程已退出。
+    cp --sparse=always ../target/sonic-4asic-ot-vs.img base.qcow2
+fi
+qemu-img info base.qcow2
+qemu-img check -f qcow2 base.qcow2
+chmod a-w base.qcow2
+qemu-img create -f qcow2 -F qcow2 -b base.qcow2 test.qcow2
 ```
 
-To build Arm32 bit for (ARMHF) Marvell platform on amd64 host for debian buster
-using cross-compilation, run the following commands:
+从实验目录启动 QEMU。系统已经安装在磁盘上，可直接引导。保持该终端打开，串口会显示启动过程；另开终端进行 SSH 登录。再次启动时只重复 QEMU 命令。
 
-```shell
-# Execute make configure once to configure ASIC and ARCH for cross-compilation build
-
-NOJESSIE=1 NOSTRETCH=1 BLDENV=buster CROSS_BLDENV=1 \
-make configure PLATFORM=marvell PLATFORM_ARCH=armhf
-
-# Execute Arm32 build using cross-compilation environment
-
-NOJESSIE=1 NOSTRETCH=1 BLDENV=buster CROSS_BLDENV=1 make target/sonic-marvell-armhf.bin
+```bash
+qemu-system-x86_64 -name sonic-ot-vs -accel kvm -cpu host -smp 1 -m 4096 \
+    -machine smm=off -nographic -boot order=c \
+    -drive file=test.qcow2,format=qcow2,if=virtio \
+    -nic user,model=e1000,hostfwd=tcp:127.0.0.1:10022-:22
 ```
 
-Running the above Arm32 build using cross-compilation instead of qemu emulator
-drastically reduces the build time.
+先在 QEMU 串口用实验账号 `admin` 登录，默认密码为 `YourPaSsWoRd`。在**客体**执行下一段。实测首次启动时 SSH 服务已运行，但管理接口 eth0 仍为 DOWN；端口转发要等客体取得地址后才能使用。
 
-To build Arm64 bit for platform
-
-```shell
-# Execute make configure once to configure ASIC and ARCH
-
-make configure PLATFORM=[ASIC_VENDOR] PLATFORM_ARCH=arm64
-
-# example:
-
-make configure PLATFORM=marvell PLATFORM_ARCH=arm64
+```bash
+ip -br addr show eth0
+# eth0 没有 IPv4 地址时执行
+sudo dhclient -1 -v eth0
+ip -br addr show eth0
 ```
 
- **NOTE**:
+QEMU 默认用户网络在本次测试中分配了 `10.0.2.15/24`。现在另开**宿主机**终端登录：
 
-* Recommend reserving at least 100G free space to build one platform
-  with a single job.
-  The build process will use more disk if you are setting `SONIC_BUILD_JOBS`
-  to more than 1.
-* If Docker's workspace folder, `/var/lib/docker`,
-  resides on a partition without sufficient free space,
-  you may encounter an error like the following during a Docker container build job:
-
-    `/usr/bin/tar: /path/to/sonic-buildimage/<some_file>:
-     Cannot write: No space left on device`
-
-    The solution is to [move the directory](https://www.ibm.com/docs/en/z-logdata-analytics/5.1.0?topic=compose-relocating-docker-root-directory)
-    to a partition with more free space.
-* Use
-  `http_proxy=[your_proxy] https_proxy=[your_proxy] no_proxy=[your_no_proxy] make`
-  to enable http(s) proxy in the build process.
-* Add your user account to `docker` group and use your user account to make.
-  `root` or `sudo` are not supported.
-
-The SONiC installer contains all docker images needed.
-SONiC uses one image for all devices of a same ASIC vendor.
-
-For Broadcom ASIC, we build ONIE and EOS image.
-EOS image is used for Arista devices,
-ONIE image is used for all other Broadcom ASIC based devices.
-
-```shell
-make configure PLATFORM=broadcom
-# build debian stretch required targets
-BLDENV=stretch make stretch
-# build ONIE image
-make target/sonic-broadcom.bin
-# build EOS image
-make target/sonic-aboot-broadcom.swi
+```bash
+ssh -p 10022 admin@127.0.0.1
 ```
 
-You may find the rules/config file useful.
-It contains configuration options for the build process,
-like adding more verbosity or showing dependencies,
-username and password for base image etc.
+上述命令建立一台独立虚拟机，只连接用户模式管理网络。GNS3 项目中的连线和相邻节点由 GNS3 管理，多节点互通需在对应拓扑中另测。同一覆盖盘每次只由一个 QEMU 进程打开。
 
-Every docker image is built and saved to target/ directory.
-So, for instance, to build only docker-database, execute:
 
-```shell
-make target/docker-database.gz
+### 四 ASIC 工作盘实测结果
+
+使用 QEMU 10.2.1、KVM、1 个虚拟 CPU 和 4096 MiB 内存测试。输入是已安装的四 ASIC 工作盘，SHA-256 为 `2fa1e75f983279903d8cf49556472cd324e5b1b44f01a76330638ae0f5bc381d`。客体报告 Debian 12.15、构建提交 `9ea9ac7c3`，版本带 `dirty` 标记。现场只有未压缩工作盘，本次覆盖了第 4 节的复制分支；第 2 节固定源码提交的全量重编与压缩产物仍待独立验证。
+
+| 项目 | 本次结果 |
+|---|---|
+| 磁盘与启动 | QCOW2 检查无错误，容量 16 GiB；创建覆盖盘后，按本节 QEMU 参数直接启动，到达 SONiC 串口登录提示。 |
+| 管理面 | 首次在串口执行 DHCP 后，SSH 登录成功。`show version` 和 `show platform summary` 成功，ASIC Count 为 4；全局和四个 ASIC 的 CONFIG_DB PING 全部返回 True。 |
+| P230C，槽位 1 | 下发在本次 150 秒观测窗口内未完成；型号已写入，但线路状态查询返回 NA。检查时 otss0 中的 orchagent 和 syncd-ot0 中的 syncd 均已退出。线路业务验收未通过。 |
+| E110C，槽位 2 | 板型下发成功，运行态为 ACTIVE，VOA、EDFA、OSC 均返回对象。第 5.3 节的 12 dB 写入返回退出码 1 和 `Don't support field voa_attenuation`；配置及运行态仍为 15.0 dB。 |
+| 保存与冷启动 | `config save -y` 成功。关机后用同一覆盖盘重新启动，SSH、五个数据库和两个板型的配置读回成功。检查时两槽运行态为 NA，对应 syncd 容器中均缺少 `/tmp/linkup`；板卡自动恢复验收未通过。 |
+| 撤销配置 | 在测试盘上将两槽型号设为 NONE，两个命令均返回 0，随后查询均显示原配置型号已清除。 |
+
+## 5　从系统健康到业务配置的验收
+
+以下命令均在 **SONiC 客体** 中运行。先检查数据库，再配置板卡，最后检查保存和冷启动。槽位从 1 编号，数据库命名空间从 0 编号，因此槽位 2 对应 asic1。
+
+### 5.1　系统、容器与数据库
+
+```bash
+show version
+show platform summary
+systemctl --failed --no-pager
+sudo docker ps -a --format 'table {{.Names}}\t{{.Status}}'
+sudo sonic-db-cli CONFIG_DB PING
+for i in 0 1 2 3; do
+    echo "asic$i"
+    sudo sonic-db-cli -n "asic$i" CONFIG_DB PING
+done
 ```
 
-Same goes for debian packages, which are under target/debs/:
+通过条件为平台标识 `x86_64-ot_kvm_x86_64_4_asic-r0`、版本命令成功、全局及四个 ASIC 数据库均返回成功（本版本显示 `True`，其他客户端可能显示 `PONG`）。检查 `database`、`database0` 至 `database3`，以及对应编号的 `otss`、`syncd-ot` 容器是否稳定运行。若仍在启动，稍候复查；记录持续退出或重启的实例。
 
-```shell
-make target/debs/swss_1.0.0_amd64.deb
+### 5.2　板卡配置和对象枚举
+
+```bash
+sudo config slot 1 type P230C
+sudo config slot 2 type E110C
+show slot 1 config
+show slot 1 info
+show slot 1 line 1 state
+show slot 1 alarm current
+show slot 2 info
+show slot 2 voa all info
+show slot 2 edfa all info
+show slot 2 osc all info
 ```
 
-Every target has a clean target, so in order to clean swss, execute:
+等待两张板卡初始化完成。P230C 应显示正确型号、可读的线路侧状态和运行状态；E110C 应能枚举衰减器、放大器与光监控通道。检查对象名称中的槽位号，避免把另一个槽位的数据当作通过证据。告警命令能返回列表或空集即可检验查询入口；仿真告警数量和模拟光功率没有物理验收意义。
 
-```shell
-make target/debs/swss_1.0.0_amd64.deb-clean
+### 5.3　单对象写入、回读与恢复
+
+此项用于检验当前镜像是否支持在线设置衰减值。若 CLI 报字段不支持，记录错误并核对原值，结束此项。写入成功后才执行恢复步骤。在槽位 2 的第一个 VOA 上测试衰减设置。先记录配置原值、状态原值和第二个 VOA 的值。下面用 12 dB 作示例；若原值已是 12，则改用该板型允许的另一个不同值。
+
+```bash
+show slot 2 voa 1 config
+show slot 2 voa all info
+sudo config slot 2 voa 1 att 12
+show slot 2 voa 1 config
+show slot 2 voa all info
+sudo sonic-db-cli -n asic1 CONFIG_DB HGET 'ATTENUATOR|ATTENUATOR-1-2-1' attenuation
 ```
 
-It is recommended to use clean targets to clean all packages that are built together,
-like dev packages for instance.
-In order to be more familiar with build process and make some changes to it,
-it is recommended to read this short [Documentation](README.buildsystem.md).
+配置层应读到目标值。另行核对 `info` 中目标对象的运行态衰减，以及第二个 VOA 是否保持原值。若只有 CONFIG_DB 更新，记为“配置写入通过、运行态回读未通过”。恢复时把以下输入填为本次记录的配置原值，再复查两个对象。此项覆盖虚拟设备的软件链路，实际光衰减需在硬件上测量。
 
-## Build debug dockers and debug SONiC installer image
+```bash
+read -r -p '输入测试前记录的 VOA 1 衰减值（dB 数字）: ' original_db
+sudo config slot 2 voa 1 att "$original_db"
+show slot 2 voa 1 config
+show slot 2 voa all info
+```
 
-SONiC build system supports building dockers and ONIE-image with debug tools
-and debug symbols, to help with live & core debugging.
-For details refer to [SONiC Buildimage Guide](https://github.com/sonic-net/sonic-buildimage/blob/master/README.buildsystem.md).
+### 5.4　保存、冷启动和退出
 
-## SAI Version
+在客体执行 `sudo config save -y`，记录两槽的型号、对象名和恢复后的 VOA 值，随后执行 `sudo poweroff`。等待宿主机 QEMU 进程退出，用第 4 节同一条启动命令重开 **同一个 test.qcow2**。再次执行 5.1 的健康检查及 5.2、5.3 的只读查询。将配置是否保留、虚拟板卡是否自动就绪、运行态是否恢复分别记录。如果重启后必须重新下发板型才能恢复，应记为冷启动恢复失败。
 
-Please refer to [SONiC roadmap](https://github.com/sonic-net/SONiC/wiki/Sonic-Roadmap-Planning)
-on the SAI version for each SONiC release.
+如需测试撤销配置，在专用测试盘完成上述记录后执行 `sudo config slot 1 type NONE` 和 `sudo config slot 2 type NONE`，再用 `show slot 1 config`、`show slot 2 config` 确认原型号已撤销。撤销会清理对应槽位的数据。最后在客体正常关机。
 
-## Notes
+## 6　常见中断及取证位置
 
-* If you are running make for the first time, a sonic-slave-${USER} docker image
-  will be built automatically.
-  This may take a while, but it is a one-time action, so please be patient.
-* The root user account is disabled. However, the created user can `sudo`.
-* The target directory is `./target`, containing the NOS installer image
-  and docker images.
-  * sonic-generic.bin: SONiC switch installer image (ONIE compatible)
-  * sonic-aboot.bin: SONiC switch installer image (Aboot compatible)
-  * docker-base.gz: base docker image where other docker images are built from,
-    only used in build process (gzip tar archive)
-  * docker-database.gz: docker image for in-memory key-value store,
-    used as inter-process communication (gzip tar archive)
-  * docker-fpm.gz: docker image for quagga with fpm module enabled
-    (gzip tar archive)
-  * docker-orchagent.gz: docker image for SWitch State Service (SWSS)
-    (gzip tar archive)
-  * docker-syncd-brcm.gz: docker image for the daemon to sync database
-    and Broadcom switch ASIC (gzip tar archive)
-  * docker-syncd-cavm.gz: docker image for the daemon to sync database
-    and Cavium switch ASIC (gzip tar archive)
-  * docker-syncd-mlnx.gz: docker image for the daemon to sync database
-    and Mellanox switch ASIC (gzip tar archive)
-  * docker-syncd-nephos.gz: docker image for the daemon to sync database
-    and Nephos switch ASIC (gzip tar archive)
-  * docker-syncd-mrvl-teralynx.gz: docker image for the daemon to sync database
-    and Marvell-Teralynx switch ASIC (gzip tar archive)
-  * docker-sonic-p4.gz: docker image for all-in-one for p4 software switch
-    (gzip tar archive)
-  * docker-sonic-vs.gz: docker image for all-in-one for software virtual switch
-    (gzip tar archive)
-  * docker-sonic-mgmt.gz: docker image for
-    [managing, configuring and monitoring SONiC](https://github.com/sonic-net/sonic-mgmt)
-    (gzip tar archive)
+| 现象 | 检查与处理 |
+|---|---|
+| init 提示缺少 j2，或出现 imp 模块错误 | 在同一终端重新激活第 1 节的虚拟环境，确认 `command -v j2` 与 `j2 --version`，再重试 init。 |
+| init 无法下载子模块，或补丁报告 HEAD 不符 | 查看 init.log 中首个失败仓库，恢复网络后重跑 init；核对 `tools/buildfix/submodules.json` 的提交号。保留补丁检查，避免把子模块切到最新分支。 |
+| APT、Go 或归档文件返回 403/404 | 从 build.log 找出第一个失败 URL、发行版和文件名。在相同构建网络内检查索引和具体文件；若只在 Docker 内失败，检查 Docker DNS、代理与 MTU。校验失败时应核对文件版本与来源。 |
+| 安装阶段 QEMU 启动失败 | 检查宿主与 Docker 后端的 KVM 设备、可用内存，以及 ONIE ISO 是否对应本轮 ASIC 数。构建客体使用串口端口 9000，避免并行启动共享相同网络和端口的构建实例。 |
+| 四 ASIC 阶段出现 Unable to connect to redis | 保留 build.log 和 `target/sonic-ot-vs.img.gz.log`（若已生成）。如留有已安装的四 ASIC 工作盘，待构建退出后在其副本上启动，执行 5.1。用 `sudo journalctl -b -u database -u database@0 --no-pager` 和 `sudo docker logs database0` 定位首个失败实例，其他编号按实际替换。记录它是延迟就绪还是持续退出；修复后重新走构建检查和冷启动验收。 |
 
-## Contribution Guide
-
-All contributors must sign a contribution license agreement before contributions
-can be accepted.
-Visit [EasyCLA - Linux Foundation](https://easycla.lfx.linuxfoundation.org).
-
-## GitHub Workflow
-
-We're following basic GitHub Flow.
-If you have no idea what we're talking about, check out [GitHub's official guide](https://guides.github.com/introduction/flow/).
-Note that merge is only performed by the repository maintainer.
-
-Guide for performing commits:
-
-* Isolate each commit to one component/bugfix/issue/feature
-* Use a standard commit message format:
-
-> [component/folder touched]: Description intent of your changes
->
-> [List of changes]
->
-> Signed-off-by: Your Name your@email.com
-
-For example:
-
-> swss-common: Stabilize the ConsumerTable
->
-> * Fixing autoreconf
-> * Fixing unit-tests by adding checkers and initialize the DB before start
-> * Adding the ability to select from multiple channels
-> * Health-Monitor - The idea of the patch is that if something went wrong
->   with the notification channel,
->   we will have the option to know about it (Query the LLEN table length).
->
-> Signed-off-by: user@dev.null
-
-* Each developer should fork this repository and [add the team as a Contributor](https://help.github.com/articles/adding-collaborators-to-a-personal-repository)
-* Push your changes to your private fork and do "pull-request" to this repository
-* Use a pull request to do code review
-* Use issues to keep track of what is going on
-
-This project has adopted the [Microsoft Open Source Code of Conduct](https://opensource.microsoft.com/codeofconduct/).
-For more information see the [Code of Conduct FAQ](https://opensource.microsoft.com/codeofconduct/faq/)
-or contact [opencode@microsoft.com](mailto:opencode@microsoft.com)
-with any additional questions or comments.
+建议在验收记录中保留源码提交号、系统盘 SHA-256、宿主与客体版本、四个数据库的响应、两种板型的状态、VOA 修改前后及恢复值，以及冷启动后的结果。这样其他人能对同一系统盘复核每个判据。
